@@ -1,0 +1,13 @@
+services:
+  equity-research:
+    build: .
+    container_name: equity-research-v3
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - TZ=Asia/Seoul
+    volumes:
+      - ./data:/app/data          # 계산 결과·포트폴리오 상태·토큰 캐시 (백업 대상)
+      - ./config.yaml:/app/config.yaml:ro
+    ports:
+      - "8000:8000"               # 공유기 포트포워딩 금지. 밖에서는 VPN(Tailscale 등)으로 접속
