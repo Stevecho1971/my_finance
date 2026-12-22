@@ -1,0 +1,129 @@
+# EQUITY RESEARCH AI v3.0 설정
+# 종목·투자원칙·Gate 기준은 이 파일에서 바꾼다. 보유 수량·목표 비중·확정 가격은 웹앱에서 바꾸며 data/portfolio_state.json 에 저장된다.
+
+# ── 확정 투자원칙 ─────────────────────────────────────────
+charter:
+  stop_pct: 12          # 개별 종목 손절선: 기준가(평균 매수가, 미보유는 진입가) 대비 −12%
+  max_weight_pct: 20    # 단일 종목 최대 비중
+  cash_pct: 25          # 현금 완충 비중
+  mdd_pct: 15           # 계좌 최대 낙폭 (G8 하방 예산 합계 한도)
+  per_stock_risk_pct: 3 # G8: 비중 × 손절폭이 이 값을 넘으면 실패
+  market_targets:       # 시장별 기본 배분 (%): 국내 30 + 해외 45 + 현금 25
+    KR: 30
+    US: 45
+  market_gap_pct: 5     # 실제 시장 비중이 기본 배분과 이 값 이상 벌어지면 '참고'로 알림
+  default_targets:      # 웹앱 '투자원칙 초기화' 기본 배분 (%)
+    MSFT: 18
+    GOOGL: 14
+    AMZN: 13
+    삼성전자: 10
+    SK하이닉스: 10
+    KB금융: 10
+    현금: 25
+
+# ── 판정 기준 (D4) ────────────────────────────────────────
+verdict:
+  candidate_min: 60     # 후보: 이 점수 이상 + Gate 전부 통과
+  watch_min: 45         # 관찰: 이 점수 이상 (미만이면 회피)
+
+# ── 9대 Risk Gate ──────────────────────────────────────────
+gates:
+  g1_fail_markets: [KR] # G1(기준표)을 '실패'로 적용할 시장. 여기 없는 시장은 '경고'만. 미국도 실패로 하려면 [KR, US]
+  debt_ratio_max: 200   # G2 부채비율 상한 (금융업 제외)
+  peak_per_max: 20      # G3 실적 정점 종목의 정상 이익 기준 PER 상한
+  rsi_warn: 70          # G5
+  rsi_fail: 80
+  data_max_age_days: 3  # G9 영업일 기준
+  missing_fail: 3       # G9 누락 지표 수
+
+# 금융업(은행·금융지주·보험): 부채비율·자기자본비율을 판정에서 뺀다
+financial_sectors: [은행, 금융지주, 보험, 증권]
+
+# ── 관심종목 (D5: 투자원칙 6 + 기존 관심 9, 중복 제외 13종목) ───
+# name 표시명 / code 종목코드·티커 / market KR·US / exchange KOSPI·KOSDAQ / sector 업종
+# toss_symbol: 토스증권 시세 조회용 심볼이 code와 다르면 적는다 (첫 실데이터 실행 때 확인)
+watchlist:
+  - {name: MSFT,               en: Microsoft,    code: MSFT,     market: US, sector: 소프트웨어}
+  - {name: GOOGL,              en: Alphabet,     code: GOOGL,    market: US, sector: 인터넷}
+  - {name: AMZN,               en: Amazon,       code: AMZN,     market: US, sector: 이커머스·클라우드}
+  - {name: 삼성전자,           en: Samsung,      code: "005930", market: KR, exchange: KOSPI,  sector: 반도체}
+  - {name: SK하이닉스,         en: SK hynix,     code: "000660", market: KR, exchange: KOSPI,  sector: 반도체}
+  - {name: KB금융,             en: KB Financial, code: "105560", market: KR, exchange: KOSPI,  sector: 금융지주}
+  - {name: 현대차,             en: Hyundai,      code: "005380", market: KR, exchange: KOSPI,  sector: 자동차}
+  - {name: 한화에어로스페이스, en: Hanwha Aero,  code: "012450", market: KR, exchange: KOSPI,  sector: 방산}
+  - {name: 안랩,               en: AhnLab,       code: "053800", market: KR, exchange: KOSDAQ, sector: 보안SW}
+  - {name: 엔비디아,           en: NVIDIA,       code: NVDA,     market: US, sector: 반도체}
+  - {name: 애플,               en: Apple,        code: AAPL,     market: US, sector: IT하드웨어}
+  - {name: 테슬라,             en: Tesla,        code: TSLA,     market: US, sector: 자동차}
+  - {name: 아이온큐,           en: IonQ,         code: IONQ,     market: US, sector: 양자컴퓨팅}
+
+# 자동 수집이 틀리거나 비어 있는 지표를 고정 (단위: %, 배, 년). 예) 현대차: {eq: 36, opm: 6}
+overrides: {}
+
+# ── 정성 점검 기본값 (웹앱 설정 화면에서 바꾸면 portfolio_state.json 값이 우선) ──
+qualitative:
+  market: {h6: true, h7: true, f1: true, f2: true, f3: true, f6: true, f7: true}
+  stocks:
+    삼성전자: {peak: true, tpcut: true, est: true, ret: true}
+    SK하이닉스: {peak: true, tpcut: true, est: true, ret: true}
+    엔비디아: {peak: true}
+    현대차: {tpcut: true, ret: true}
+    한화에어로스페이스: {tpcut: true, est: true}
+    안랩: {theme: true}
+    테슬라: {theme: true}
+    아이온큐: {theme: true}
+    KB금융: {ret: true}
+
+# ── 방법론 (대시보드와 같은 기본값, 켈리 상한은 투자원칙 20%) ──
+methodology:
+  weights: {m: 5, q: 5, b: 5, s: 3}
+  stop_pct: 10
+  kelly_fraction: 0.5
+  cap_pct: 20
+  n_pick: 5
+
+# ── 데이터 연동 (키는 .env 에만) ────────────────────────────
+toss:
+  enabled: true              # .env 에 TOSS_CLIENT_ID/SECRET 이 없으면 자동으로 꺼짐
+  base_url: https://openapi.tossinvest.com
+  price_query_param: symbols # GET /api/v1/prices?<이 이름>=...  첫 실데이터 실행 때 확인
+  quote_interval_min: 5
+dart:
+  enabled: true              # .env 에 DART_API_KEY 가 없으면 꺼짐
+  refresh_days: 30
+
+# ── AI 점검 (Claude API) ────────────────────────────────────
+llm:
+  enabled: true              # .env 에 ANTHROPIC_API_KEY 가 없으면 꺼짐
+  model: claude-sonnet-5-5
+  max_tokens: 1200
+  daily_limit: 60            # 하루 최대 호출 수
+  timeout_sec: 40
+  agent_max_tokens: 1500     # AI 에이전트 답변 길이 (대화 한 번 = 사용 1회, 한도는 daily_limit 공유)
+  # agent_model: claude-opus-5-5   # 에이전트만 다른 모델을 쓰려면
+
+# ── 스케줄 (KST) ────────────────────────────────────────────
+schedule:
+  full_run_times: ["07:10", "16:10"]   # 미국 장 마감 후, 국내 장 마감 후 전체 계산
+
+# ── 데모 모드 전용 보유 내역 (실제 보유는 웹앱에서 입력) ─────
+demo_state:
+  cash_krw: 15154000
+  fx: 1400
+  holdings:
+    MSFT: {qty: 31, avg: 410}
+    GOOGL: {qty: 48, avg: 165}
+    AMZN: {qty: 45, avg: 205}
+    삼성전자: {qty: 51, avg: 182500}
+    SK하이닉스: {qty: 24, avg: 610000}
+    KB금융: {qty: 80, avg: 104000}
+
+quant:
+  lookback_days: 760
+  risk_free: 0.03
+  trading_days: 252
+  benchmark: {KR: "^KS11", US: "^GSPC"}
+  fx_ticker: "KRW=X"
+news:
+  per_stock: 2
+  kr_source: google_news_rss
